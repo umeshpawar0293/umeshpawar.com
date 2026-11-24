@@ -604,11 +604,11 @@ export default function AboutUI({ scrollProgress = 0, activePage = 'hero' }) {
           >
             <div ref={mobileCopyRef} className="about-mobile-copy-block flex flex-col items-center justify-center text-center mx-auto w-full">
               <p
-                className="about-mobile-paragraph text-[10.5px] font-bold leading-[1.4] text-zinc-100 text-center tracking-tight font-['Archivo'] text-balance"
+                className="about-mobile-paragraph text-[11.17px] font-bold leading-[1.48] text-zinc-100 text-center tracking-tight font-['Archivo'] text-balance"
                 style={{
-                  fontSize: '10.5px',
+                  fontSize: '11.17px',
                   fontWeight: 700,
-                  lineHeight: 1.4,
+                  lineHeight: 1.48,
                   color: '#f4f4f5',
                   textAlign: 'center',
                   letterSpacing: '-0.02em',
@@ -624,11 +624,11 @@ export default function AboutUI({ scrollProgress = 0, activePage = 'hero' }) {
                 tech, food, finance, hospitality, FMCG and entertainment.
               </p>
               <p
-                className="about-mobile-statement text-[10.5px] font-bold leading-[1.4] text-zinc-100 text-center tracking-tight mt-2 mb-2.5 font-['Archivo'] text-balance"
+                className="about-mobile-statement text-[11.17px] font-bold leading-[1.48] text-zinc-100 text-center tracking-tight mt-2 mb-2.5 font-['Archivo'] text-balance"
                 style={{
-                  fontSize: '10.5px',
+                  fontSize: '11.17px',
                   fontWeight: 700,
-                  lineHeight: 1.4,
+                  lineHeight: 1.48,
                   color: '#f4f4f5',
                   textAlign: 'center',
                   letterSpacing: '-0.02em',

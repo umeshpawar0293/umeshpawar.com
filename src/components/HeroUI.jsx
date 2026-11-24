@@ -524,7 +524,7 @@ export default function HeroUI({ scrollProgress = 0 }) {
               </span>
 
               {/* Mobile 4-line balanced distribution (strictly < 768px, zero orphan words) */}
-              <span className="inline md:hidden text-[10px] sm:text-[10.5px] font-bold leading-[1.4] text-zinc-100 text-center tracking-tight">
+              <span className="inline md:hidden text-[10.67px] sm:text-[11.17px] font-bold leading-[1.48] text-zinc-100 text-center tracking-tight">
                 I specialize in agency alchemy: taking non-existent budgets,<br className="block md:hidden" />
                 chaotic 8 PM voice notes, and &lsquo;thoda international feel chahiye&rsquo;<br className="block md:hidden" />
                 and turning them into culture-defining work. Powered by<br className="block md:hidden" />

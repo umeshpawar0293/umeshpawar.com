@@ -136,7 +136,7 @@ export default function Environment({ scrollProgress = 0, currentScene: propScen
         muted
         playsInline
         webkit-playsinline="true"
-        preload="auto"
+        preload={currentScene === 'night' ? 'auto' : 'metadata'}
         disablePictureInPicture
         disableRemotePlayback
         onEnded={handleLoopRecovery}

@@ -219,6 +219,27 @@ export default function HeroCharacter({
     }
   }, [scene])
 
+  // Optimize character textures once (anisotropy + mipmaps) without redundant re-uploads
+  useEffect(() => {
+    if (!scene || !gl) return
+    const maxAniso = Math.min(gl.capabilities.getMaxAnisotropy?.() || 1, isMobile ? 4 : 8)
+    scene.traverse((child) => {
+      if (child.isMesh && child.material) {
+        const mats = Array.isArray(child.material) ? child.material : [child.material]
+        mats.forEach((mat) => {
+          ;['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'].forEach((key) => {
+            const tex = mat[key]
+            if (tex && !tex.userData?._anisoConfigured) {
+              tex.anisotropy = maxAniso
+              tex.generateMipmaps = true
+              tex.userData = { ...(tex.userData || {}), _anisoConfigured: true }
+            }
+          })
+        })
+      }
+    })
+  }, [scene, gl, isMobile])
+
   // Synchronize reflection uniforms and material opacity with mobile breakpoint
   useEffect(() => {
     if (reflectionUniformsRef.current) {

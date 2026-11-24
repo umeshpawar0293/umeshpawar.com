@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import React, { Suspense, useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import gsap from 'gsap'
 import { PROJECTS_DATA, BEHANCE_PROJECT, checkIsVideo, cleanAssetUrl } from '../data/projectsData'
-import ProjectPreview from './ProjectPreview'
 import TransformBoundingBox from './TransformBoundingBox'
 import { useIPadLandscape } from '../hooks/useIPadLandscape'
 import { useIPadPortrait } from '../hooks/useIPadPortrait'
+
+const ProjectPreview = React.lazy(() => import('./ProjectPreview'))
 
 /**
  * WorkUI Component (Matching Reference Image Composition Strictly)
@@ -1107,7 +1108,7 @@ export default function WorkUI({
                                   loop
                                   muted
                                   playsInline
-                                  preload="auto"
+                                  preload={isWorkActive ? 'metadata' : 'none'}
                                   className={`work-card-thumbnail ${project.thumbnailClass || ''}`}
                                   onLoadedMetadata={(e) => {
                                     e.currentTarget.play().catch(() => {})
@@ -1242,7 +1243,7 @@ export default function WorkUI({
             onMouseDown={(e) => e.stopPropagation()}
           >
             <p
-              className="work-mobile-subtitle text-[10px] sm:text-[10.5px] font-bold text-white text-center tracking-tight whitespace-nowrap block w-full select-text m-0 pt-0.5 sm:pt-1 leading-[1.4] overflow-visible"
+              className="work-mobile-subtitle text-[10.67px] sm:text-[11.17px] font-bold text-white text-center tracking-tight whitespace-nowrap block w-full select-text m-0 pt-0.5 sm:pt-1 leading-[1.48] overflow-visible"
               style={{
                 pointerEvents: 'auto',
                 userSelect: 'text',
@@ -1251,7 +1252,7 @@ export default function WorkUI({
                 margin: '0 auto',
                 whiteSpace: 'nowrap',
                 color: '#ffffff',
-                lineHeight: '1.4',
+                lineHeight: '1.48',
                 paddingTop: '2px',
                 overflow: 'visible',
               }}
@@ -1261,7 +1262,7 @@ export default function WorkUI({
               Briefs that walked in ordinary, campaigns that walked out sharp.
             </p>
             <p
-              className="work-mobile-subtext text-[8px] sm:text-[8.5px] font-medium text-white/90 text-center tracking-tight whitespace-nowrap block w-full mt-0.5 select-text"
+              className="work-mobile-subtext text-[8.67px] sm:text-[9.17px] font-medium text-white/90 text-center tracking-tight whitespace-nowrap block w-full mt-0.5 select-text"
               style={{
                 pointerEvents: 'auto',
                 userSelect: 'text',
@@ -1270,6 +1271,7 @@ export default function WorkUI({
                 margin: '2px auto 0',
                 whiteSpace: 'nowrap',
                 color: 'rgba(255, 255, 255, 0.9)',
+                lineHeight: '1.45',
               }}
               onPointerDown={(e) => e.stopPropagation()}
               onMouseDown={(e) => e.stopPropagation()}
@@ -1504,7 +1506,7 @@ export default function WorkUI({
                           loop
                           muted
                           playsInline
-                          preload="auto"
+                          preload={isWorkActive ? 'metadata' : 'none'}
                           className={`work-card-thumbnail ${project.thumbnailClass || ''}`}
                           style={{
                             transform: `scale(1.08) translateX(${imageParallaxX}%)`,
@@ -1523,7 +1525,7 @@ export default function WorkUI({
                             transform: `scale(1.08) translateX(${imageParallaxX}%)`,
                             transition: isDeckDragging ? 'none' : 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
                           }}
-                          loading="eager"
+                          loading={isCenter ? 'eager' : 'lazy'}
                           decoding="async"
                           draggable={false}
                           onError={(e) => {
@@ -1657,13 +1659,15 @@ export default function WorkUI({
 
       {/* Same-Page Cinematic Project Preview Overlay (Strictly guarded to activeSection === 'work') */}
       {isWorkActive && previewProject && (
-        <ProjectPreview
-          key={previewProject.id}
-          project={previewProject}
-          projects={filteredProjectsForPreview}
-          onClose={handleClosePreview}
-          onSelectProject={handleSelectProject}
-        />
+        <Suspense fallback={null}>
+          <ProjectPreview
+            key={previewProject.id}
+            project={previewProject}
+            projects={filteredProjectsForPreview}
+            onClose={handleClosePreview}
+            onSelectProject={handleSelectProject}
+          />
+        </Suspense>
       )}
     </>
   )

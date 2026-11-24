@@ -196,6 +196,29 @@ function projectFoldersPlugin() {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), projectFoldersPlugin()],
+  build: {
+    chunkSizeWarningLimit: 800,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/three/')) return 'three-core'
+          if (
+            id.includes('node_modules/@react-three/') ||
+            id.includes('node_modules/troika-three-text')
+          ) {
+            return 'r3f-drei'
+          }
+          if (id.includes('node_modules/gsap')) return 'gsap-vendor'
+          if (
+            id.includes('node_modules/react/') ||
+            id.includes('node_modules/react-dom/')
+          ) {
+            return 'react-vendor'
+          }
+        },
+      },
+    },
+  },
   server: {
     host: true, // Listen on all local IPv4 and IPv6 addresses (0.0.0.0 & localhost)
     port: 5173,

@@ -901,6 +901,15 @@ body {
   .character-drag-zone {
     touch-action: pan-y !important;
   }
+
+  /* Allow full-page native pinch-to-zoom when Mobile project preview, fullscreen project, or Slides viewer is open */
+  html:has(.project-preview-modal-root, .project-preview-panel, .media-fullscreen-lightbox, .fullscreen-ppt-viewer, #ppt-fullscreen-scroller),
+  body:has(.project-preview-modal-root, .project-preview-panel, .media-fullscreen-lightbox, .fullscreen-ppt-viewer, #ppt-fullscreen-scroller),
+  html:has(.project-preview-modal-root, .project-preview-panel, .media-fullscreen-lightbox, .fullscreen-ppt-viewer, #ppt-fullscreen-scroller) #root,
+  html:has(.project-preview-modal-root, .project-preview-panel, .media-fullscreen-lightbox, .fullscreen-ppt-viewer, #ppt-fullscreen-scroller) .portfolio-root,
+  html:has(.project-preview-modal-root, .project-preview-panel, .media-fullscreen-lightbox, .fullscreen-ppt-viewer, #ppt-fullscreen-scroller) .app-container {
+    touch-action: pan-x pan-y pinch-zoom !important;
+  }
 }
 
 #root {
@@ -2248,12 +2257,12 @@ body.is-character-dragging * {
     /* px-2 */
     text-align: center !important;
     font-family: var(--font-primary) !important;
-    font-size: clamp(9.6px, 2.75vw, 10.5px) !important;
-    /* text-[10px] sm:text-[11px] */
+    font-size: clamp(10.27px, calc(2.75vw + 0.67px), 11.17px) !important;
+    /* +0.5pt (+0.67px) mobile body copy increase */
     font-weight: 500 !important;
     /* font-medium */
-    line-height: 1.38 !important;
-    /* leading-[1.38] */
+    line-height: 1.48 !important;
+    /* leading-[1.48] */
     letter-spacing: -0.015em !important;
     /* tracking-tight */
     color: #e4e4e7 !important;
@@ -2759,12 +2768,12 @@ body.is-character-dragging * {
 
   .about-mobile-paragraph {
     font-family: var(--font-primary) !important;
-    font-size: 10.5px !important;
-    /* text-[10.5px] */
+    font-size: 11.17px !important;
+    /* +0.5pt (+0.67px) mobile body copy increase */
     font-weight: 700 !important;
     /* font-bold */
-    line-height: 1.4 !important;
-    /* leading-[1.4] */
+    line-height: 1.48 !important;
+    /* leading-[1.48] */
     letter-spacing: -0.02em !important;
     /* tracking-tight */
     color: #f4f4f5 !important;
@@ -2780,12 +2789,12 @@ body.is-character-dragging * {
 
   .about-mobile-statement {
     font-family: var(--font-primary) !important;
-    font-size: 10.5px !important;
-    /* text-[10.5px] */
+    font-size: 11.17px !important;
+    /* +0.5pt (+0.67px) mobile body copy increase */
     font-weight: 700 !important;
     /* font-bold */
-    line-height: 1.4 !important;
-    /* leading-[1.4] */
+    line-height: 1.48 !important;
+    /* leading-[1.48] */
     letter-spacing: -0.02em !important;
     /* tracking-tight */
     color: #f4f4f5 !important;
@@ -4906,7 +4915,7 @@ body.is-character-dragging * {
   aspect-ratio: 16 / 9;
 }
 
-/* Isolated Touch Pinch-to-Zoom Viewport for Fullscreen Lightbox Images */
+/* Fullscreen Lightbox Viewport for Full-Page Pinch-to-Zoom */
 .lightbox-zoom-viewport {
   position: relative;
   width: 100%;
@@ -4916,10 +4925,8 @@ body.is-character-dragging * {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  touch-action: none;
-  -webkit-user-select: none;
-  user-select: none;
+  overflow: visible;
+  touch-action: pan-x pan-y pinch-zoom;
 }
 
 .lightbox-media-img {
@@ -5972,14 +5979,22 @@ body.is-character-dragging * {
     left: 0;
     width: 100%;
     height: auto;
-    max-height: 56dvh !important;
+    max-height: none !important;
     flex-direction: column;
     justify-content: flex-end;
     padding: 0 1rem 0 1rem !important;
     z-index: 30;
     box-sizing: border-box;
-    overflow-x: hidden;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
     pointer-events: none !important;
+  }
+
+  .work-mobile-stage::-webkit-scrollbar {
+    display: none !important;
   }
 
   .work-mobile-header-block {
@@ -5992,13 +6007,13 @@ body.is-character-dragging * {
 
   .work-mobile-subtitle {
     font-family: var(--font-primary);
-    font-size: clamp(10px, 2.7vw, 10.5px) !important;
+    font-size: clamp(10.67px, calc(2.7vw + 0.67px), 11.17px) !important;
     font-weight: 700 !important;
     color: #ffffff !important;
     text-align: center;
     width: 100%;
     margin: 0 auto;
-    line-height: 1.25;
+    line-height: 1.48;
     letter-spacing: -0.02em;
     white-space: nowrap !important;
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
@@ -6010,13 +6025,13 @@ body.is-character-dragging * {
 
   .work-mobile-subtext {
     font-family: var(--font-primary);
-    font-size: clamp(8px, 2.1vw, 8.5px) !important;
+    font-size: clamp(8.67px, calc(2.1vw + 0.67px), 9.17px) !important;
     font-weight: 500 !important;
     color: rgba(255, 255, 255, 0.9) !important;
     text-align: center;
     width: 100%;
     margin: 0.125rem auto 0 auto;
-    line-height: 1.2;
+    line-height: 1.45;
     letter-spacing: -0.015em;
     white-space: nowrap !important;
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
@@ -6449,6 +6464,7 @@ body.is-character-dragging * {
     padding: 12px !important;
     box-sizing: border-box !important;
     pointer-events: auto !important;
+    touch-action: pan-x pan-y pinch-zoom !important;
   }
 
   .project-preview-backdrop {
@@ -6462,6 +6478,7 @@ body.is-character-dragging * {
     z-index: 10 !important;
     padding: 0 !important;
     pointer-events: auto !important;
+    touch-action: pan-x pan-y pinch-zoom !important;
   }
 
   .project-preview-panel {
@@ -6484,6 +6501,7 @@ body.is-character-dragging * {
     bottom: auto !important;
     left: auto !important;
     margin: auto !important;
+    touch-action: pan-x pan-y pinch-zoom !important;
     animation: previewMobileFade 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
   }
 
@@ -6552,8 +6570,9 @@ body.is-character-dragging * {
     flex: 1 !important;
     min-height: 0 !important;
     overflow-y: auto !important;
+    overflow-x: auto !important;
     -webkit-overflow-scrolling: touch !important;
-    touch-action: pan-y !important;
+    touch-action: pan-x pan-y pinch-zoom !important;
     padding: 14px 16px 20px 16px !important;
     display: flex !important;
     flex-direction: column !important;
@@ -6563,8 +6582,9 @@ body.is-character-dragging * {
   .modal-content-wrapper {
     max-height: 85vh;
     overflow-y: auto;
+    overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
+    touch-action: pan-x pan-y pinch-zoom !important;
     pointer-events: auto;
     width: 100%;
   }
@@ -6598,9 +6618,10 @@ body.is-character-dragging * {
     border-radius: 12px;
   }
 
-  /* Fullscreen Lightbox Mobile Polish */
+  /* Fullscreen Lightbox Mobile Polish: Native Full-Page Pinch Zoom */
   .media-fullscreen-lightbox {
     padding: 0.75rem;
+    touch-action: pan-x pan-y pinch-zoom !important;
   }
 
   .lightbox-close-btn {
@@ -6613,10 +6634,17 @@ body.is-character-dragging * {
   .lightbox-media-container {
     max-width: 96vw;
     max-height: 84vh;
+    overflow: visible !important;
+    touch-action: pan-x pan-y pinch-zoom !important;
   }
 
   .lightbox-zoom-viewport {
-    touch-action: none !important;
+    overflow: visible !important;
+    touch-action: pan-x pan-y pinch-zoom !important;
+  }
+
+  .lightbox-media-img {
+    touch-action: pan-x pan-y pinch-zoom !important;
   }
 
   .lightbox-media-img,
@@ -9653,7 +9681,8 @@ html[data-ipad-portrait="true"] #persistent-scroll-indicator.is-work-section {
   width: 100vw !important;
   height: 100vh !important;
   overflow-y: auto !important;
-  overflow-x: hidden !important;
+  overflow-x: auto !important;
+  touch-action: pan-x pan-y pinch-zoom !important;
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior: contain !important;
   animation: none !important;
@@ -9859,6 +9888,7 @@ html[data-ipad-portrait="true"] #persistent-scroll-indicator.is-work-section {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  touch-action: pan-x pan-y pinch-zoom;
   animation: pptViewerFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -9912,7 +9942,8 @@ html[data-ipad-portrait="true"] #persistent-scroll-indicator.is-work-section {
 .ppt-viewer-scroll-body {
   flex: 1;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: auto;
+  touch-action: pan-x pan-y pinch-zoom;
   padding: 2.5rem clamp(1rem, 4vw, 4rem) 4rem clamp(1rem, 4vw, 4rem);
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
@@ -9932,6 +9963,7 @@ html[data-ipad-portrait="true"] #persistent-scroll-indicator.is-work-section {
   aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
+  touch-action: pan-x pan-y pinch-zoom;
   background: #0d0d12;
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
@@ -9967,6 +9999,7 @@ html[data-ipad-portrait="true"] #persistent-scroll-indicator.is-work-section {
   height: 100%;
   object-fit: contain;
   background: #000000;
+  touch-action: pan-x pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -10356,9 +10389,9 @@ html[data-ipad-portrait="true"] #persistent-scroll-indicator.is-work-section {
     text-align: center !important;
     margin: 0.5rem auto !important;
     /* my-2 (0.5rem) */
-    font-size: clamp(10px, 2.8vw, 10.5px) !important;
-    /* text-[10px] sm:text-[10.5px] */
-    line-height: 1.4 !important;
+    font-size: clamp(10.67px, calc(2.8vw + 0.67px), 11.17px) !important;
+    /* +0.5pt (+0.67px) mobile body copy increase */
+    line-height: 1.48 !important;
     letter-spacing: -0.02em !important;
     color: #f4f4f5 !important;
     /* text-zinc-100 */
@@ -10837,11 +10870,11 @@ html[data-ipad-portrait="true"] #persistent-scroll-indicator.is-work-section {
 
   .work-mobile-subtitle {
     font-family: var(--font-primary) !important;
-    font-size: clamp(10px, 2.7vw, 10.5px) !important;
-    /* text-[10px] sm:text-[10.5px] */
+    font-size: clamp(10.67px, calc(2.7vw + 0.67px), 11.17px) !important;
+    /* +0.5pt (+0.67px) mobile body copy increase */
     font-weight: 700 !important;
     /* font-bold */
-    line-height: 1.4 !important;
+    line-height: 1.48 !important;
     padding-top: 2px !important;
     letter-spacing: -0.02em !important; /* tracking-tight */
     color: #ffffff !important; /* Crisp pure white */
@@ -10855,11 +10888,11 @@ html[data-ipad-portrait="true"] #persistent-scroll-indicator.is-work-section {
 
   .work-mobile-subtext {
     font-family: var(--font-primary) !important;
-    font-size: clamp(8px, 2.1vw, 8.5px) !important;
-    /* text-[8px] sm:text-[8.5px] */
+    font-size: clamp(8.67px, calc(2.1vw + 0.67px), 9.17px) !important;
+    /* +0.5pt (+0.67px) mobile body copy increase */
     font-weight: 500 !important;
     /* font-medium */
-    line-height: 1.2 !important;
+    line-height: 1.45 !important;
     letter-spacing: -0.015em !important; /* tracking-tight */
     color: rgba(255, 255, 255, 0.9) !important; /* Clean readable white */
     text-align: center !important;
