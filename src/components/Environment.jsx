@@ -118,7 +118,7 @@ export default function Environment({ scrollProgress = 0, currentScene: propScen
       >
         {isMobile ? (
           <>
-            <source src="/environments/hero-environment_mobile.webm" type="video/webm" />
+            <source src="/environments/hero-environment_mobile.webm?v=3" type="video/webm" />
             <source src="/environments/hero-environment_mobile.mp4" type="video/mp4" />
           </>
         ) : (
@@ -157,7 +157,7 @@ export default function Environment({ scrollProgress = 0, currentScene: propScen
       >
         {isMobile ? (
           <>
-            <source src="/environments/hero_environment_night_mobile.webm" type="video/webm" />
+            <source src="/environments/hero_environment_night_mobile.webm?v=3" type="video/webm" />
             <source src="/environments/hero_environment_night_mobile.mp4" type="video/mp4" />
           </>
         ) : (
