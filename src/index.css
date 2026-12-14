@@ -1052,6 +1052,8 @@ canvas {
   z-index: 20 !important;
   pointer-events: none !important;
   touch-action: none !important;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 /* Character Drag Zone - High-performance horizontal rotation overlay (no CPU raycasting) */

@@ -15,6 +15,28 @@ import Footer from './components/Footer'
 import { useIPadPortrait } from './hooks/useIPadPortrait'
 import { useIPadLandscape } from './hooks/useIPadLandscape'
 
+class CharacterErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  componentDidCatch(error, info) {
+    console.error('[HeroCharacter ErrorBoundary] 3D render/load failed:', error, info)
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return null
+    }
+    return this.props.children
+  }
+}
+
 /**
  * ResponsiveCamera Component
  * Dynamically adjusts Camera FOV and Camera Z-position for mobile portrait aspect ratios.
@@ -41,10 +63,12 @@ function ResponsiveCamera() {
 
   useEffect(() => {
     if (typeof window !== 'undefined' && gl) {
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+      const isMobileDevice = window.innerWidth <= 768 || isIOS || /Android/i.test(navigator.userAgent)
       const isMobileOrTablet =
         window.innerWidth <= 1400 ||
         (navigator.maxTouchPoints && navigator.maxTouchPoints > 1)
-      const maxDpr = isMobileOrTablet ? 1.5 : 2
+      const maxDpr = isMobileDevice ? 1.25 : (isMobileOrTablet ? 1.5 : 2)
       gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr))
     }
   }, [gl, size.width])
@@ -1051,50 +1075,79 @@ export default function App() {
           className="canvas-layer transition-opacity duration-500 ease-out"
           style={{ zIndex: 20, pointerEvents: 'none', touchAction: 'none' }}
         >
-          <Canvas
-            camera={{
-              position: [
-                0,
-                0,
+          <CharacterErrorBoundary>
+            <Canvas
+              camera={{
+                position: [
+                  0,
+                  0,
+                  typeof window !== 'undefined' &&
+                  window.innerHeight > window.innerWidth &&
+                  window.innerWidth >= 768 &&
+                  window.innerWidth <= 1300
+                    ? 3.2
+                    : 3,
+                ],
+                fov: 42,
+              }}
+              gl={{
+                alpha: true,
+                powerPreference: 'high-performance',
+                antialias:
+                  typeof window !== 'undefined'
+                    ? !(window.innerWidth <= 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent))
+                    : true,
+                precision:
+                  typeof window !== 'undefined' &&
+                  /iPhone|iPad|iPod/i.test(navigator.userAgent)
+                    ? 'highp'
+                    : typeof window !== 'undefined' && window.innerWidth < 768
+                    ? 'mediump'
+                    : 'highp',
+                preserveDrawingBuffer: false,
+                toneMapping: THREE.ACESFilmicToneMapping,
+                toneMappingExposure: 1.1,
+              }}
+              dpr={
                 typeof window !== 'undefined' &&
-                window.innerHeight > window.innerWidth &&
-                window.innerWidth >= 768 &&
-                window.innerWidth <= 1300
-                  ? 3.2
-                  : 3,
-              ],
-              fov: 42,
-            }}
-            gl={{
-              alpha: true,
-              powerPreference: 'high-performance',
-              antialias: typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
-              precision: typeof window !== 'undefined' && window.innerWidth < 768 ? 'mediump' : 'highp',
-              preserveDrawingBuffer: false,
-              toneMapping: THREE.ACESFilmicToneMapping,
-              toneMappingExposure: 1.1,
-            }}
-            dpr={
-              typeof window !== 'undefined' &&
-              (window.innerWidth <= 1400 ||
-                (navigator.maxTouchPoints && navigator.maxTouchPoints > 1))
-                ? [1, 1.5]
-                : [1, 2]
-            }
-            style={{ pointerEvents: 'none' }}
-          >
-            <ResponsiveCamera />
-            <CinematicLighting scrollProgress={scrollProgress} currentScene={currentScene} />
+                (window.innerWidth <= 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent))
+                  ? [1, 1.25]
+                  : typeof window !== 'undefined' &&
+                    (window.innerWidth <= 1400 ||
+                      (navigator.maxTouchPoints && navigator.maxTouchPoints > 1))
+                  ? [1, 1.5]
+                  : [1, 2]
+              }
+              onCreated={({ gl }) => {
+                const canvas = gl.domElement
+                canvas.addEventListener('webglcontextlost', (e) => {
+                  e.preventDefault()
+                  console.error('[WebGL Context Lost] iOS/Mobile WebGL context lost; awaiting restore')
+                })
+                canvas.addEventListener('webglcontextrestored', () => {
+                  console.info('[WebGL Context Restored] 3D Character context recovered')
+                })
+              }}
+              onError={(err) => {
+                console.error('[Canvas WebGL Error]', err)
+              }}
+              style={{ pointerEvents: 'none' }}
+            >
+              <ResponsiveCamera />
+              <CinematicLighting scrollProgress={scrollProgress} currentScene={currentScene} />
 
-            <Suspense fallback={<ambientLight intensity={0.6} color="#fff1e6" />}>
-              <HeroCharacter
-                scrollProgress={scrollProgress}
-                characterDragRef={characterDragRef}
-                currentRoute={currentRoute}
-                activePage={activePage}
-              />
-            </Suspense>
-          </Canvas>
+              <Suspense fallback={<ambientLight intensity={0.6} color="#fff1e6" />}>
+                <CharacterErrorBoundary>
+                  <HeroCharacter
+                    scrollProgress={scrollProgress}
+                    characterDragRef={characterDragRef}
+                    currentRoute={currentRoute}
+                    activePage={activePage}
+                  />
+                </CharacterErrorBoundary>
+              </Suspense>
+            </Canvas>
+          </CharacterErrorBoundary>
         </div>
 
         {/* Layer 3: High-performance Character Drag Zone covering canvas layer (z-21) */}

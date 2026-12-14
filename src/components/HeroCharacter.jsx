@@ -8,7 +8,8 @@ import useMediaQuery from '../hooks/useMediaQuery'
 import { useIPadPortrait } from '../hooks/useIPadPortrait'
 import { useIPadLandscape } from '../hooks/useIPadLandscape'
 
-const MODEL_PATH = '/models/Character_Hero.glb'
+const MODEL_PATH = '/models/Charcater_Hero.glb'
+const DRACO_PATH = '/draco/'
 
 // Configuration for the 6 secondary floating props with distinct organic motion & parallax parameters
 const FLOATING_PROPS_CONFIG = [
@@ -98,7 +99,11 @@ export default function HeroCharacter({
   currentRoute,
   activePage,
 }) {
-  const { scene, animations } = useGLTF(MODEL_PATH, true, true)
+  const { scene, animations } = useGLTF(MODEL_PATH, DRACO_PATH, true, (loader) => {
+    loader.manager.onError = (url) => {
+      console.error('[GLTF Loader Error] Failed to load 3D asset:', url)
+    }
+  })
   const group = useRef()
   const groupRef = group
   const { actions, names, mixer } = useAnimations(animations, group)
@@ -222,7 +227,7 @@ export default function HeroCharacter({
   // Optimize character textures once (anisotropy + mipmaps) without redundant re-uploads
   useEffect(() => {
     if (!scene || !gl) return
-    const maxAniso = Math.min(gl.capabilities.getMaxAnisotropy?.() || 1, isMobile ? 4 : 8)
+    const maxAniso = isMobile ? 1 : Math.min(gl.capabilities.getMaxAnisotropy?.() || 1, 8)
     scene.traverse((child) => {
       if (child.isMesh && child.material) {
         const mats = Array.isArray(child.material) ? child.material : [child.material]
@@ -1447,7 +1452,8 @@ export default function HeroCharacter({
           far={2}
           opacity={0.46}
           color="#060710"
-          resolution={isMobile ? 512 : 1024}
+          resolution={isMobile ? 256 : 1024}
+          frames={isMobile ? 1 : Infinity}
           raycast={null}
         />
       </group>
@@ -1455,4 +1461,4 @@ export default function HeroCharacter({
   )
 }
 
-useGLTF.preload(MODEL_PATH, true, true)
+useGLTF.preload(MODEL_PATH, DRACO_PATH, true)

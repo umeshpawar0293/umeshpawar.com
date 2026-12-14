@@ -29,9 +29,28 @@ export default function Environment({ scrollProgress = 0, currentScene: propScen
     scrollProgress < 0.82 ? 'day' : 'night'
   )
 
-  // Ensure both videos start playing immediately and loop continuously without freezing
+  // On mobile/iOS, decode only the active scene video to stay well under iOS ~300MB GPU/media cap
   useEffect(() => {
-    const playVideos = () => {
+    const playActiveVideos = () => {
+      if (isMobile) {
+        if (currentScene === 'day') {
+          if (dayVideoRef.current && dayVideoRef.current.paused) {
+            dayVideoRef.current.play().catch(() => {})
+          }
+          if (nightVideoRef.current && !nightVideoRef.current.paused) {
+            nightVideoRef.current.pause()
+          }
+        } else {
+          if (nightVideoRef.current && nightVideoRef.current.paused) {
+            nightVideoRef.current.play().catch(() => {})
+          }
+          if (dayVideoRef.current && !dayVideoRef.current.paused) {
+            dayVideoRef.current.pause()
+          }
+        }
+        return
+      }
+
       if (dayVideoRef.current && dayVideoRef.current.paused) {
         dayVideoRef.current.play().catch(() => {})
       }
@@ -40,25 +59,25 @@ export default function Environment({ scrollProgress = 0, currentScene: propScen
       }
     }
 
-    playVideos()
+    playActiveVideos()
 
     // iOS WebKit interaction triggers to awaken video pipeline immediately
-    window.addEventListener('pointerdown', playVideos, { passive: true })
-    window.addEventListener('touchstart', playVideos, { passive: true })
-    window.addEventListener('scroll', playVideos, { passive: true })
-    document.addEventListener('visibilitychange', playVideos)
+    window.addEventListener('pointerdown', playActiveVideos, { passive: true })
+    window.addEventListener('touchstart', playActiveVideos, { passive: true })
+    window.addEventListener('scroll', playActiveVideos, { passive: true })
+    document.addEventListener('visibilitychange', playActiveVideos)
 
     // Watchdog timer: checks every 2.5s and immediately unfreezes video if iOS WebKit pauses it
-    const watchdogInterval = setInterval(playVideos, 2500)
+    const watchdogInterval = setInterval(playActiveVideos, 2500)
 
     return () => {
-      window.removeEventListener('pointerdown', playVideos)
-      window.removeEventListener('touchstart', playVideos)
-      window.removeEventListener('scroll', playVideos)
-      document.removeEventListener('visibilitychange', playVideos)
+      window.removeEventListener('pointerdown', playActiveVideos)
+      window.removeEventListener('touchstart', playActiveVideos)
+      window.removeEventListener('scroll', playActiveVideos)
+      document.removeEventListener('visibilitychange', playActiveVideos)
       clearInterval(watchdogInterval)
     }
-  }, [])
+  }, [isMobile, currentScene])
 
   // Loop recovery helper for iOS WebKit
   const handleLoopRecovery = (e) => {
@@ -134,12 +153,12 @@ export default function Environment({ scrollProgress = 0, currentScene: propScen
         ref={nightVideoRef}
         key={isMobile ? 'bg-night-mobile' : 'bg-night-desktop'}
         poster={nightPoster}
-        autoPlay
+        autoPlay={!isMobile || currentScene === 'night'}
         loop
         muted
         playsInline
         webkit-playsinline="true"
-        preload={isMobile ? 'auto' : (currentScene === 'night' ? 'auto' : 'metadata')}
+        preload={currentScene === 'night' ? 'auto' : 'metadata'}
         disablePictureInPicture
         disableRemotePlayback
         onEnded={handleLoopRecovery}

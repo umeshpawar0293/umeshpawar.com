@@ -264,15 +264,20 @@ export default function WorkUI({
     []
   )
 
-  // Preload project thumbnail images for instant mobile carousel display without blanks
+  const hasPreloadedThumbnailsRef = useRef(false)
+
+  // Defer preloading project thumbnail images until Work section is active
+  // so they never compete with initial Hero 3D character and mobile .webm bandwidth
   useEffect(() => {
+    if (!isWorkActive || hasPreloadedThumbnailsRef.current) return
+    hasPreloadedThumbnailsRef.current = true
     PROJECTS_DATA.forEach((project) => {
       if (project.thumbnail && !checkIsVideo(project.thumbnail)) {
         const img = new Image()
         img.src = cleanAssetUrl(project.thumbnail)
       }
     })
-  }, [])
+  }, [isWorkActive])
 
   // Staggered Entry Cascade: animate cards on entering Work (desktop only)
   useEffect(() => {
