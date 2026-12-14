@@ -77,12 +77,12 @@ export default function Environment({ scrollProgress = 0, currentScene: propScen
   }
 
   const dayPoster = isMobile
-    ? '/environment/hero-environment_mobile_poster.jpg'
-    : '/environment/hero-environment_poster.jpg'
+    ? '/environments/hero-environment_mobile_poster.jpg'
+    : '/environments/hero-environment_poster.jpg'
 
   const nightPoster = isMobile
-    ? '/environment/hero_environment_night_mobile_poster.jpg'
-    : '/environment/hero_environment_night_poster.jpg'
+    ? '/environments/hero_environment_night_mobile_poster.jpg'
+    : '/environments/hero_environment_night_poster.jpg'
 
   return (
     <div
@@ -116,14 +116,17 @@ export default function Environment({ scrollProgress = 0, currentScene: propScen
           currentScene === 'day' ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <source
-          src={isMobile ? '/environment/hero-environment_mobile.mp4' : '/environment/hero-environment.mp4'}
-          type="video/mp4"
-        />
-        <source
-          src={isMobile ? '/environment/hero-environment_mobile.webm' : '/environment/hero-environment.webm'}
-          type="video/webm"
-        />
+        {isMobile ? (
+          <>
+            <source src="/environments/hero-environment_mobile.webm" type="video/webm" />
+            <source src="/environments/hero-environment_mobile.mp4" type="video/mp4" />
+          </>
+        ) : (
+          <>
+            <source src="/environments/hero-environment.mp4" type="video/mp4" />
+            <source src="/environments/hero-environment.webm" type="video/webm" />
+          </>
+        )}
       </video>
 
       {/* NIGHT VIDEO */}
@@ -136,7 +139,7 @@ export default function Environment({ scrollProgress = 0, currentScene: propScen
         muted
         playsInline
         webkit-playsinline="true"
-        preload={currentScene === 'night' ? 'auto' : 'metadata'}
+        preload={isMobile ? 'auto' : (currentScene === 'night' ? 'auto' : 'metadata')}
         disablePictureInPicture
         disableRemotePlayback
         onEnded={handleLoopRecovery}
@@ -152,14 +155,17 @@ export default function Environment({ scrollProgress = 0, currentScene: propScen
           currentScene === 'night' ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <source
-          src={isMobile ? '/environment/hero_environment_night_mobile.mp4' : '/environment/hero_environment_night.mp4'}
-          type="video/mp4"
-        />
-        <source
-          src={isMobile ? '/environment/hero_environment_night_mobile.webm' : '/environment/hero_environment_night.webm'}
-          type="video/webm"
-        />
+        {isMobile ? (
+          <>
+            <source src="/environments/hero_environment_night_mobile.webm" type="video/webm" />
+            <source src="/environments/hero_environment_night_mobile.mp4" type="video/mp4" />
+          </>
+        ) : (
+          <>
+            <source src="/environments/hero_environment_night.mp4" type="video/mp4" />
+            <source src="/environments/hero_environment_night.webm" type="video/webm" />
+          </>
+        )}
       </video>
     </div>
   )
